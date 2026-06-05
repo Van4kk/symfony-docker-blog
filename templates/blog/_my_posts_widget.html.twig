@@ -1,0 +1,23 @@
+<div style="padding:.75rem; background:#f5f5f5; margin-bottom:1rem">
+    <strong>
+        <a href="{{ path('author_show', {id: author.id}) }}">{{ author.name }}</a>
+    </strong><br>
+    <small>{{ isOwn ? 'Your' : 'Their' }} posts: {{ count }}</small><br>
+    <a href="{{ path('blog_index', {author: author.name}) }}">View all</a>
+    {% if isOwn %}
+        &nbsp;|&nbsp;
+        <a href="{{ path('blog_create') }}">+ New post</a>
+    {% endif %}
+</div>
+
+{% if posts is not empty %}
+    <h4 style="margin-bottom:.5rem">{{ isOwn ? 'Your' : author.name ~ "'s" }} latest posts</h4>
+    <ul style="list-style:none; padding:0">
+        {% for post in posts %}
+            <li style="margin-bottom:.5rem">
+                <a href="{{ path('blog_show', {slug: post.slug}) }}">{{ post.title|slice(0, 45) }}{% if post.title|length > 45 %}...{% endif %}</a><br>
+                <small>{{ post.createdAt|date('Y-m-d') }}</small>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}

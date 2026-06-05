@@ -1,60 +1,152 @@
-# Symfony Docker
+# Symfony Blog — Docker
 
-A [Docker](https://www.docker.com/)-based installer and runtime for the [Symfony](https://symfony.com) web framework,
-with [FrankenPHP](https://frankenphp.dev) and [Caddy](https://caddyserver.com/) inside!
+A learning project built with Symfony 8, FrankenPHP, and PostgreSQL 18, all running in Docker. It covers core Symfony concepts: entities, repositories, services, DTOs, authentication, fixtures, API endpoints, and Twig templates.
 
-Specially tailored for coding agents: ships with a [Dev Container](https://containers.dev/) configuration
-that lets [Claude Code](https://claude.ai/claude-code) (and other AI coding assistants) run in fully autonomous
-mode inside a sandboxed environment.
+## Stack
 
-![CI](https://github.com/dunglas/symfony-docker/workflows/CI/badge.svg)
+| Layer | Technology |
+|---|---|
+| PHP | 8.5 via FrankenPHP |
+| Framework | Symfony 8 |
+| Database | PostgreSQL 18 |
+| Web server | Caddy (built into FrankenPHP) |
+| Containerisation | Docker Compose |
 
-## Getting Started
+## Requirements
 
-1. If not already done, [install Docker Compose](https://docs.docker.com/compose/install/) (v2.10+)
-2. Run `docker compose build --pull --no-cache` to build fresh images
-3. Run `docker compose up --wait` to set up and start a fresh Symfony project
-4. Open `https://localhost` in your favorite web browser and [accept the auto-generated TLS certificate](https://stackoverflow.com/a/15076602/1352334)
-5. Run `docker compose down --remove-orphans` to stop the Docker containers.
+- Docker + Docker Compose
+- No local PHP or Postgres needed — everything runs in containers
 
-## Features
+## Setup
 
-- Production, development and CI ready
-- Just 1 service by default
-- Super-readable configuration
-- Blazing-fast performance thanks to [the worker mode of FrankenPHP](https://frankenphp.dev/docs/worker/)
-- [Installation of extra Docker Compose services](docs/extra-services.md) with Symfony Flex
-- Automatic HTTPS (in dev and prod)
-- HTTP/3 and [Early Hints](https://symfony.com/blog/new-in-symfony-6-3-early-hints) support
-- Real-time messaging thanks to a built-in [Mercure hub](https://symfony.com/doc/current/mercure.html)
-- [Vulcain](https://vulcain.rocks) support
-- Native [XDebug](docs/xdebug.md) integration
-- [Hot Reloading](https://frankenphp.dev/docs/hot-reload/)
-- [Dev Container](https://containers.dev/) support, optimized for AI coding agents
-- [AI coding agents](docs/agents.md) with sandboxing out of the box
-- Rootless, slim production image
+```bash
+# 1. Clone the repo
+git clone <repo-url>
+cd symfony-docker
 
-**Enjoy!**
+# 2. Copy the environment file and adjust values
+cp .env.example .env
 
-## Docs
+# 3. Build and start containers
+docker compose up --wait
 
-1. [Options available](docs/options.md)
-2. [Using Symfony Docker with an existing project](docs/existing-project.md)
-3. [Support for extra services](docs/extra-services.md)
-4. [Deploying in production](docs/production.md)
-5. [Debugging with Xdebug](docs/xdebug.md)
-6. [TLS Certificates](docs/tls.md)
-7. [Using MySQL instead of PostgreSQL](docs/mysql.md)
-8. [Using Alpine Linux instead of Debian](docs/alpine.md)
-9. [Using a Makefile](docs/makefile.md)
-10. [Updating the template](docs/updating.md)
-11. [Troubleshooting](docs/troubleshooting.md)
-12. [Using AI Coding Agents](docs/agents.md)
+# 4. Run migrations
+docker compose exec php php bin/console doctrine:migrations:migrate --no-interaction
 
-## License
+# 5. (Optional) Load seed data — 3 authors, 7 categories, 1000 posts
+docker compose exec php php bin/console doctrine:fixtures:load --no-interaction
+```
 
-Symfony Docker is available under the MIT License.
+The app will be available at `https://localhost:8443`.
+> The self-signed certificate will trigger a browser warning — accept it to proceed.
 
-## Credits
+## Test accounts (after loading fixtures)
 
-Created by [Kévin Dunglas](https://dunglas.dev), co-maintained by [Maxime Helias](https://twitter.com/maxhelias) and sponsored by [Les-Tilleuls.coop](https://les-tilleuls.coop).
+| Email | Password | Posts |
+|---|---|---|
+| alice@blog.com | password | ~333 |
+| bob@blog.com | password | ~333 |
+| carol@blog.com | password | ~333 |
+
+## Web pages
+
+| URL | Description |
+|---|---|
+| `/blog` | Post list with search, author filter, pagination |
+| `/blog/{slug}` | Single post — edit button shown to the author |
+| `/blog/create` | Create a post (login required) |
+| `/blog/{slug}/edit` | Edit a post (author only) |
+| `/authors` | Author list with search and post counts |
+| `/authors/{id}` | Author profile with their posts |
+| `/login` | Login |
+| `/register` | Register |
+| `/logout` | Logout |
+
+## API endpoints
+
+All responses follow the shape `{ data: [...], meta: { total, page, per_page, last_page } }`.
+
+### Posts
+
+```
+GET /api/posts
+```
+
+Query params:
+
+| Param | Description | Example |
+|---|---|---|
+| `page` | Page number | `1` |
+| `per_page` | Items per page (max 100) | `10` |
+| `search` | Search in title and content | `symfony` |
+| `category` | Filter by category slug | `technology` |
+| `author` | Filter by author name | `alice` |
+| `date_from` | Filter by date (inclusive) | `2024-01-01` |
+| `date_to` | Filter by date (inclusive) | `2024-12-31` |
+| `sort` | Sort field: `created_at` or `title` | `title` |
+| `order` | Sort direction: `asc` or `desc` | `asc` |
+
+```
+GET /api/posts/{id}
+```
+
+### Categories
+
+```
+GET /api/categories?page=1&per_page=10
+```
+
+### Authors
+
+```
+GET /api/authors?search=alice&page=1&per_page=10
+GET /api/authors/{id}
+GET /api/authors/{id}/posts?page=1&per_page=10
+```
+
+## Useful commands
+
+```bash
+# Run migrations
+docker compose exec php php bin/console doctrine:migrations:migrate
+
+# Generate a migration after entity changes
+docker compose exec php php bin/console make:migration
+
+# Reload fixtures (wipes the database)
+docker compose exec php php bin/console doctrine:fixtures:load --no-interaction
+
+# Create a new entity interactively
+docker compose exec php php bin/console make:entity
+
+# Fetch currency rates (Romania, Hungary, Poland)
+docker compose exec php php bin/console app:fetch-currency-rates
+
+# Clear cache
+docker compose exec php php bin/console cache:clear
+
+# List all routes
+docker compose exec php php bin/console debug:router
+```
+
+## Project structure
+
+```
+src/
+├── Command/          # Console commands (e.g. fetch currency rates)
+├── Controller/
+│   ├── Api/          # JSON API controllers
+│   └── ...           # Web (Twig) controllers
+├── Dto/Blog/         # Query DTOs (PostQueryDto, AuthorQueryDto)
+├── Entity/           # Doctrine entities (Post, Category, User, Country, Currency)
+├── Enums/            # Backed enums (PostSortField, PostSortOrder, PostFilters)
+├── Repository/       # Doctrine repositories with paginated queries
+├── Service/
+│   ├── Blog/         # PostService, AuthorService, PostSerializer, AuthorSerializer
+│   └── NationalBank/ # NbRomaniaService, NbHungaryService, NbPolandService
+└── DataFixtures/     # Seed data
+templates/
+├── auth/             # Login, register
+├── blog/             # Index, show, create, edit, widget partials
+└── author/           # Index, show
+```

@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Authors{% endblock %}
+
+{% block body %}
+<h1>Authors</h1>
+
+<form method="get">
+    <input type="text" name="search" value="{{ search ?? '' }}" placeholder="Search authors...">
+    <button type="submit">Search</button>
+    {% if search %}
+        <a href="{{ path('authors_index') }}">Clear</a>
+    {% endif %}
+</form>
+
+<p>{{ total }} author{{ total != 1 ? 's' : '' }} found</p>
+
+<ul style="list-style:none; padding:0">
+    {% for author in authors %}
+        <li style="margin-bottom:1rem; padding:.75rem; border:1px solid #ddd">
+            <strong>
+                <a href="{{ path('author_show', {id: author.id}) }}">{{ author.name }}</a>
+            </strong>
+            &mdash; {{ author.posts|length }} post{{ author.posts|length != 1 ? 's' : '' }}
+            <br>
+            <small>Member since {{ author.createdAt|date('Y-m-d') }}</small>
+        </li>
+    {% else %}
+        <p>No authors found.</p>
+    {% endfor %}
+</ul>
+
+<nav>
+    {% if page > 1 %}
+        <a href="{{ path('authors_index', {page: page - 1, search: search}) }}">&laquo; Prev</a>
+    {% endif %}
+    Page {{ page }} of {{ lastPage }}
+    {% if page < lastPage %}
+        <a href="{{ path('authors_index', {page: page + 1, search: search}) }}">Next &raquo;</a>
+    {% endif %}
+</nav>
+{% endblock %}

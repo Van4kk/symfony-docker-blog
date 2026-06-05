@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit: {{ post.title }}{% endblock %}
+
+{% block body %}
+<a href="{{ path('blog_show', {slug: post.slug}) }}">&laquo; Back to post</a>
+
+<h1>Edit Post</h1>
+
+{% for message in app.flashes('success') %}
+    <p style="color:green">{{ message }}</p>
+{% endfor %}
+
+<form method="post">
+    <label>Title<br>
+        <input type="text" name="title" value="{{ post.title }}" required style="width:100%">
+    </label><br><br>
+
+    <label>Category<br>
+        <select name="category_id">
+            {% for category in categories %}
+                <option value="{{ category.id }}" {% if category.id == post.category.id %}selected{% endif %}>
+                    {{ category.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </label><br><br>
+
+    <label>Content<br>
+        <textarea name="content" rows="15" style="width:100%">{{ post.content }}</textarea>
+    </label><br><br>
+
+    <button type="submit">Save Changes</button>
+</form>
+{% endblock %}

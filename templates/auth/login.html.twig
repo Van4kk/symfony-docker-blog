@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Login{% endblock %}
+
+{% block body %}
+<h1>Login</h1>
+
+{% if error %}
+    <p style="color:red">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
+{% endif %}
+
+<form method="post">
+    <label>Email<br>
+        <input type="email" name="email" value="{{ last_username }}" required autofocus>
+    </label><br><br>
+    <label>Password<br>
+        <input type="password" name="password" required>
+    </label><br><br>
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+    <button type="submit">Login</button>
+</form>
+
+<p><a href="{{ path('register') }}">Don't have an account? Register</a></p>
+{% endblock %}

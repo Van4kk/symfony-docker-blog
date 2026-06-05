@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ author.name }}{% endblock %}
+
+{% block body %}
+<a href="{{ path('authors_index') }}">&laquo; All authors</a>
+
+<h1>{{ author.name }}</h1>
+<p>Member since {{ author.createdAt|date('Y-m-d') }}</p>
+
+<h2>Posts ({{ total }})</h2>
+
+<form method="get">
+    <input type="text" name="search" value="{{ search ?? '' }}" placeholder="Search posts...">
+    <select name="sort">
+        <option value="created_at" {% if app.request.query.get('sort') == 'created_at' %}selected{% endif %}>Date</option>
+        <option value="title" {% if app.request.query.get('sort') == 'title' %}selected{% endif %}>Title</option>
+    </select>
+    <select name="order">
+        <option value="desc" {% if app.request.query.get('order') != 'asc' %}selected{% endif %}>Newest first</option>
+        <option value="asc" {% if app.request.query.get('order') == 'asc' %}selected{% endif %}>Oldest first</option>
+    </select>
+    <button type="submit">Filter</button>
+    {% if search %}
+        <a href="{{ path('author_show', {id: author.id}) }}">Clear</a>
+    {% endif %}
+</form>
+
+{% for post in posts %}
+    <article style="margin-bottom:1.5rem">
+        <h3 style="margin:0">
+            <a href="{{ path('blog_show', {slug: post.slug}) }}">{{ post.title }}</a>
+        </h3>
+        <small>{{ post.category.name }} &mdash; {{ post.createdAt|date('Y-m-d') }}</small>
+        <p>{{ post.content|slice(0, 200) }}...</p>
+    </article>
+{% else %}
+    <p>No posts found.</p>
+{% endfor %}
+
+<nav>
+    {% set params = {id: author.id, search: search, sort: app.request.query.get('sort'), order: app.request.query.get('order')} %}
+    {% if page > 1 %}
+        <a href="{{ path('author_show', params|merge({page: page - 1})) }}">&laquo; Prev</a>
+    {% endif %}
+    Page {{ page }} of {{ lastPage }}
+    {% if page < lastPage %}
+        <a href="{{ path('author_show', params|merge({page: page + 1})) }}">Next &raquo;</a>
+    {% endif %}
+</nav>
+{% endblock %}
