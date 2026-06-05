@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Blog{% endblock %}
+
+{% block body %}
+<h1>Blog</h1>
+
+<div style="display:flex; gap:2rem;">
+
+    <main style="flex:3">
+        <form method="get">
+            <input type="hidden" name="author" value="{{ activeAuthor ?? '' }}">
+            <input type="text" name="search" value="{{ search ?? '' }}" placeholder="Search posts...">
+            <button type="submit">Search</button>
+            {% if search or activeAuthor %}
+                <a href="{{ path('blog_index') }}">Clear filters</a>
+            {% endif %}
+        </form>
+
+        {% if activeAuthor %}
+            <p>Showing posts by <strong>{{ activeAuthor }}</strong></p>
+        {% endif %}
+
+        {% for post in posts %}
+            <article style="margin-bottom:1.5rem">
+                <h2 style="margin:0">
+                    <a href="{{ path('blog_show', {slug: post.slug}) }}">{{ post.title }}</a>
+                </h2>
+                <small>
+                    {{ post.category.name }}
+                    {% if post.author %} &mdash; by <a href="{{ path('author_show', {id: post.author.id}) }}">{{ post.author.name }}</a>{% endif %}
+                    &mdash; {{ post.createdAt|date('Y-m-d') }}
+                </small>
+                <p>{{ post.content|slice(0, 200) }}...</p>
+            </article>
+        {% else %}
+            <p>No posts found.</p>
+        {% endfor %}
+
+        <nav>
+            {% if page > 1 %}
+                <a href="{{ path('blog_index', {page: page - 1, search: search, author: activeAuthor}) }}">&laquo; Prev</a>
+            {% endif %}
+            Page {{ page }} of {{ lastPage }} &mdash; {{ total }} posts
+            {% if page < lastPage %}
+                <a href="{{ path('blog_index', {page: page + 1, search: search, author: activeAuthor}) }}">Next &raquo;</a>
+            {% endif %}
+        </nav>
+    </main>
+
+    <aside style="flex:1">
+
+        {% if app.user %}
+            <div style="margin-bottom:1.5rem; padding:.75rem; background:#f5f5f5">
+                <strong>{{ app.user.name }}</strong><br>
+                <small>Your posts: {{ myPostCount }}</small><br>
+                <a href="{{ path('blog_index', {author: app.user.name}) }}">View my posts</a>
+                &nbsp;|&nbsp;
+                <a href="{{ path('blog_create') }}">+ New post</a>
+            </div>
+        {% endif %}
+
+        <h3>Authors</h3>
+        <ul style="list-style:none; padding:0">
+            {% for author in authors %}
+                <li style="margin-bottom:.5rem">
+                    {% if activeAuthor == author.name %}
+                        <strong>{{ author.name }}</strong> ({{ author.postCount }})
+                        &mdash; <a href="{{ path('blog_index') }}">clear</a>
+                    {% else %}
+                        <a href="{{ path('blog_index', {author: author.name}) }}">{{ author.name }}</a>
+                        ({{ author.postCount }})
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+
+        <h3>Latest Posts</h3>
+        <ul style="list-style:none; padding:0">
+            {% for post in latestPosts %}
+                <li style="margin-bottom:.5rem">
+                    <a href="{{ path('blog_show', {slug: post.slug}) }}">{{ post.title|slice(0, 40) }}{% if post.title|length > 40 %}...{% endif %}</a><br>
+                    <small>{{ post.createdAt|date('Y-m-d') }}{% if post.author %} &mdash; {{ post.author.name }}{% endif %}</small>
+                </li>
+            {% endfor %}
+        </ul>
+
+    </aside>
+
+</div>
+{% endblock %}

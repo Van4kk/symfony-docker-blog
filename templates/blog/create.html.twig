@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New Post{% endblock %}
+
+{% block body %}
+<div style="display:flex; gap:2rem;">
+
+    <main style="flex:3">
+        <a href="{{ path('blog_index') }}">&laquo; Back to blog</a>
+
+        <h1>New Post</h1>
+        <p>Posting as <strong>{{ app.user.name }}</strong></p>
+
+        {% if error %}
+            <p style="color:red">{{ error }}</p>
+        {% endif %}
+
+        <form method="post">
+            <label>Title<br>
+                <input type="text" name="title" value="{{ app.request.request.get('title') }}" required style="width:100%">
+            </label><br><br>
+
+            <label>Category<br>
+                <select name="category_id" required>
+                    <option value="">-- select --</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" {% if app.request.request.get('category_id') == category.id %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label><br><br>
+
+            <label>Content<br>
+                <textarea name="content" rows="15" required style="width:100%">{{ app.request.request.get('content') }}</textarea>
+            </label><br><br>
+
+            <button type="submit">Publish Post</button>
+        </form>
+    </main>
+
+    <aside style="flex:1">
+        {{ render(controller('App\\Controller\\BlogController::myPostsWidget')) }}
+    </aside>
+
+</div>
+{% endblock %}

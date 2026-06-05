@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block body %}
+<div style="display:flex; gap:2rem;">
+
+    <main style="flex:3">
+        <a href="{{ path('blog_index') }}">&laquo; Back to blog</a>
+
+        {% if app.user and post.author and app.user == post.author %}
+            &nbsp;|&nbsp; <a href="{{ path('blog_edit', {slug: post.slug}) }}">Edit post</a>
+        {% endif %}
+
+        <article>
+            <h1>{{ post.title }}</h1>
+            <small>
+                {{ post.category.name }}
+                {% if post.author %} &mdash; by <a href="{{ path('author_show', {id: post.author.id}) }}">{{ post.author.name }}</a>{% endif %}
+                &mdash; {{ post.createdAt|date('Y-m-d') }}
+                {% if post.updatedAt %} (updated {{ post.updatedAt|date('Y-m-d') }}){% endif %}
+            </small>
+            <div style="margin-top:1rem">{{ post.content }}</div>
+        </article>
+    </main>
+
+    {% if post.author %}
+        <aside style="flex:1">
+            {% if app.user and app.user == post.author %}
+                {{ render(controller('App\\Controller\\BlogController::myPostsWidget')) }}
+            {% else %}
+                {{ render(controller('App\\Controller\\BlogController::myPostsWidget', {userId: post.author.id})) }}
+            {% endif %}
+        </aside>
+    {% endif %}
+
+</div>
+{% endblock %}
